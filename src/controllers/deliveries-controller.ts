@@ -1,0 +1,35 @@
+import { Request, Response } from "express";
+import { prisma } from "@/database/prisma";
+import { z } from "zod";
+
+class DeliveriesController {
+  async create(req: Request, res: Response) {
+    const createDeliveryBodySchema = z.object({
+      user_id: z.string().uuid(),
+      description: z.string(),
+    });
+
+    const { user_id, description } = createDeliveryBodySchema.parse(req.body);
+    
+    await prisma.delivery.create({
+      data: {
+        userId: user_id,
+        description,
+      },
+    });
+    
+    return res.status(201).json({ message: "Delivery created successfully :)" }); 
+  }
+
+  async index(req: Request, res: Response) {
+    const deliveries = await prisma.delivery.findMany({
+      include: {
+        user: {select: {name: true, email: true}},
+      },
+    });
+
+    return res.status(200).json({ deliveries });
+  }
+}
+
+export { DeliveriesController };
